@@ -1,0 +1,6 @@
+defaults:
+  - base
+  - _self_
+
+clipping:
+  spectral_clip_method: "svd"

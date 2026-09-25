@@ -1,0 +1,50 @@
+# CIFAR-10N Aggregate, AirBench CifarNet, SGDM + constant-threshold spectral clipping, 20 epochs.
+# Optimizer and clipping values are configuration 087 of the parent CIFAR-10N experiment
+# (selected there for randomized SVD), used unchanged for both SVD methods.
+
+experiment:
+  device: "cuda"
+  seed: 2101
+  out_dir: "results/svd_ablation"
+
+data:
+  path: "cifar10"                          # AirBench cache (train.pt / test.pt), created on first use
+  noise_path: "cifar10/CIFAR-10_human.pt"  # official CIFAR-10N label file
+  check_noise_sha256: true
+  train_labels: "aggre"
+
+training:
+  batch_size: 2000
+  total_train_epochs: 20
+  whiten_bias_epochs: 3
+  label_smoothing: 0.2
+  augmentation:
+    flip: true
+    translate: 2
+
+optimizer:
+  bias_lr: 0.07381390105857721
+  head_lr: 0.12570538314997848
+  wd_base: 2e-6
+  sgd_head_momentum: 0.5744977212928303
+  sgd_head_nesterov: true
+  filter_lr: 0.07670221075640364
+  filter_momentum: 0.6491634403833377
+  filter_nesterov: true
+
+evaluation:
+  batch_size: 2000
+  final_tta_level: 2
+
+clipping:
+  spectral_clip_method: "randomized_svd"
+  threshold: 2.2394277122700443
+  r_max: 10
+  randomized_p: 5
+  randomized_n_iter: 1
+
+wandb:
+  enabled: false
+  project: "spectral-clipping-cifar10n"
+  entity: null
+  run_name: null

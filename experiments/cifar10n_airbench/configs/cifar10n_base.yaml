@@ -1,0 +1,52 @@
+experiment:
+  seed: 1101
+  phase: "tune"        # tune: clean validation only; final: also evaluate on the CIFAR-10 test set
+  output: null         # result JSON; defaults to <hydra run dir>/result.json
+
+data:
+  path: "cifar10"                          # CIFAR-10 cache (train.pt / test.pt), downloaded if missing
+  noise_path: "cifar10/CIFAR-10_human.pt"  # official CIFAR-10N label file (see README)
+  noise_sha256: "873e69c39cb9b5e97fb6bae2d60bb59b38a5cbc31d2b868f7903dcb2b9dd2310"  # null skips the check
+  train_labels: "aggre"                    # aggre | rand1 | worst
+  split_seed: 20260921
+  val_per_class: 500                       # 45,000 train / 5,000 clean validation images
+
+training:
+  batch_size: 2000
+  total_train_epochs: 8
+  whiten_bias_epochs: 3
+  label_smoothing: 0.2
+  augmentation:
+    flip: true
+    translate: 2
+
+# The five tuned values (filter_lr, filter_momentum, head_lr, sgd_head_momentum, bias_lr)
+# are set in the method configs.
+optimizer:
+  fused: false
+  wd_base: 2e-6
+  sgd_head_nesterov: true
+  filter_nesterov: true
+
+evaluation:
+  batch_size: 2000
+  val_tta_level: 0
+  final_tta_level: 2
+
+clipping:
+  enabled: false
+  type: "spectral_clip"
+  max_norm: 1.0
+  spectral_clip_mode: "const"
+  spectral_clip_method: "randomized_svd"
+  threshold: 1.0
+  r_max: 10
+  randomized_p: 5
+  randomized_n_iter: 1
+
+wandb:
+  enabled: false
+  project: "spectral-clipping-cifar10n"
+  entity: null
+  run_name: null
+  tags: []

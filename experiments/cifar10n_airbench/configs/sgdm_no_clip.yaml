@@ -1,0 +1,34 @@
+defaults:
+  - cifar10n_base
+  - _self_
+
+# Configuration selected on the Aggregate validation set (index 89 of the lr_ext search).
+optimizer:
+  filter_lr: 0.003007653575558606
+  filter_momentum: 0.8675857612482752
+  head_lr: 0.08315198186398186
+  sgd_head_momentum: 0.7523489328469237
+  bias_lr: 0.0667628400671638
+
+clipping:
+  enabled: false
+
+# Random-search spaces, read by tuning/make_plan.py and ignored by train.py.
+# Keys are drawn in the order listed.
+search:
+  main:
+    optimizer:
+      filter_lr: {distribution: log_uniform, min: 0.005, max: 0.3}
+      head_lr: {distribution: log_uniform, min: 0.05, max: 1.5}
+      bias_lr: {distribution: log_uniform, min: 0.005, max: 0.2}
+      filter_momentum: {distribution: uniform, min: 0.5, max: 0.98}
+      sgd_head_momentum: {distribution: uniform, min: 0.5, max: 0.98}
+  # Follow-up for no clipping only: the filter_lr selected in `main` lay on the lower
+  # boundary of its range, so 200 more configurations were drawn below it.
+  lr_ext:
+    optimizer:
+      filter_lr: {distribution: log_uniform, min: 0.0005, max: 0.005}
+      head_lr: {distribution: log_uniform, min: 0.05, max: 1.5}
+      bias_lr: {distribution: log_uniform, min: 0.005, max: 0.2}
+      filter_momentum: {distribution: uniform, min: 0.5, max: 0.98}
+      sgd_head_momentum: {distribution: uniform, min: 0.5, max: 0.98}

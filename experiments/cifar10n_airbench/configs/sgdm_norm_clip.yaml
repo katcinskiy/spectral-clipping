@@ -1,0 +1,30 @@
+defaults:
+  - cifar10n_base
+  - _self_
+
+# Configuration selected on the Aggregate validation set (index 103 of the main search).
+optimizer:
+  filter_lr: 0.1523570144355005
+  filter_momentum: 0.9322511068360604
+  head_lr: 0.10202070344183849
+  sgd_head_momentum: 0.9356397896294675
+  bias_lr: 0.0347851536455483
+
+clipping:
+  enabled: true
+  type: "norm_clip"
+  max_norm: 5.2921330861110425
+
+# Random-search space, read by tuning/make_plan.py and ignored by train.py.
+# Keys are drawn in the order listed. `log_uniform_shared`: at each index one q ~ U(0, 1)
+# is shared with the spectral threshold, and value = exp(log(min) + q * log(max / min)).
+search:
+  main:
+    optimizer:
+      filter_lr: {distribution: log_uniform, min: 0.005, max: 0.3}
+      head_lr: {distribution: log_uniform, min: 0.05, max: 1.5}
+      bias_lr: {distribution: log_uniform, min: 0.005, max: 0.2}
+      filter_momentum: {distribution: uniform, min: 0.5, max: 0.98}
+      sgd_head_momentum: {distribution: uniform, min: 0.5, max: 0.98}
+    clipping:
+      max_norm: {distribution: log_uniform_shared, min: 0.01, max: 20.0}
