@@ -82,7 +82,7 @@ python spectra_mlp.py index 0 --jobs 12
 python spectra_mlp.py collect              # SPECTRA next to the cells of noise_prob_ablation.py
 ```
 
-`train_entry.py` starts the unchanged `train.py` with `torch.optim.SGD` and `torch.optim.Adam` wrapped in the SPECTRA class of its authors: `post_process="clip"`, `apply_to="2d"`, `ns_steps=10`, `ns_float32=True`. This is post-clipping of the optimizer update. The gradient is not clipped, and the optional pre-clipping of the SPECTRA release is not used. The tuned values are the learning rate and the level `clip_c`. The authors' files are in [`../third_party/spectra_vendor/`](../third_party/spectra_vendor/), unmodified, from https://github.com/mlolab/llm-spectral-clipping at commit `ed9df11d797aa94f312f4d7810d5f8cd8ddc9897`.
+`train_entry.py` starts the unchanged `train.py` with `torch.optim.SGD` and `torch.optim.Adam` wrapped in the SPECTRA class of its authors: `post_process="clip"`, `ns_steps=10`, `ns_float32=True`. This is post-clipping of the optimizer update. The gradient is not clipped, and the optional pre-clipping of the SPECTRA release is not used. The tuned values are the learning rate and the level `clip_c`. The authors' files are in [`../third_party/spectra_vendor/`](../third_party/spectra_vendor/), unmodified, from https://github.com/mlolab/llm-spectral-clipping at commit `ed9df11d797aa94f312f4d7810d5f8cd8ddc9897`.
 
 **Report runs without the search.** `selected_hyperparameters.json` records the selected values of all 30 cells in full precision. The `selected` mode runs them on seeds 0-9:
 

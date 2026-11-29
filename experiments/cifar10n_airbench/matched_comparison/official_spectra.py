@@ -1,9 +1,8 @@
 """Construction of the unmodified SPECTRA wrapper from experiments/third_party/spectra_vendor/.
 
 The vendored files are the SPECTRA authors' implementation (see spectra_vendor/PROVENANCE.json).
-The wrapper is built with two explicit arguments only, clip_c and apply_to="all". Every other
-option keeps the authors' default: post-processing of the optimizer update with their soft
-clipping operator, 10 Newton-Schulz iterations, no threshold warmup or decay.
+The wrapper post-processes the optimizer update with the authors' soft clipping operator at
+level clip_c, with 10 Newton-Schulz iterations and no threshold warmup or decay.
 """
 
 import hashlib

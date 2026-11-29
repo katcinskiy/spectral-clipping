@@ -10,9 +10,8 @@ Settings arrive as hydra "append" overrides, so they are stored in the config of
 The operator is clip_sigvals as released, in float32 (the ns_float32 flag of SPECTRA, CPU run).
 
 train.py builds its optimizer with torch.optim.SGD(...) / torch.optim.Adam(...). Those two names are replaced here by
-factories that build the same optimizer and wrap it in the SPECTRA class. Nothing else in the run differs. All four
-weight matrices of the MLP are 2-D, so the default apply_to="2d" covers every parameter (the same scope as our
-spectral clipping in this experiment).
+factories that build the same optimizer and wrap it in the SPECTRA class. Nothing else in the run differs. The wrapper
+covers all four weight matrices of the MLP (the same scope as our spectral clipping in this experiment).
 """
 import runpy
 import sys
