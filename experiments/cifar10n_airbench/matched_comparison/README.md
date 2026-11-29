@@ -15,7 +15,7 @@ All methods act on the same six trainable convolution filters. The head and the 
 - **Global norm clipping** (`global_norm`). The six filter gradients are scaled by `min(1, threshold / (global L2 norm + 1e-6))`.
 - **Layer-wise norm clipping** (`layerwise_norm`). Each filter gradient is scaled by `min(1, threshold / (its own L2 norm + 1e-6))`. The threshold is the same constant for every filter.
 - **Spectral clipping** (`spectral`). Each filter gradient is reshaped to `out_channels x (in_channels * 9)`. Its top singular values are clamped to a constant threshold with `clip_singular_values_randomized_svd` from the root [`clipping.py`](../../../clipping.py), with rank 10, oversampling 5 and one power iteration.
-- **SPECTRA** (`spectra`). The SPECTRA authors' optimizer wrapper is put around the SGDM optimizer of the six filters: `SPECTRA(filter_sgd, clip_c=threshold, apply_to="all")`. All other options keep the authors' defaults. This is post-clipping of the optimizer update only. The gradient pre-clipping option of the upstream training code is off by default and is not used.
+- **SPECTRA** (`spectra`). The SPECTRA authors' optimizer wrapper is put around the SGDM optimizer, with `clip_c` equal to the threshold (see `official_spectra.py`). This is post-clipping of the optimizer update only. The gradient pre-clipping option of the upstream training code is off by default and is not used.
 
 The authors' files are in [`../../third_party/spectra_vendor/`](../../third_party/spectra_vendor/), unmodified, from https://github.com/mlolab/llm-spectral-clipping at commit `ed9df11d797aa94f312f4d7810d5f8cd8ddc9897`. `official_spectra.py` builds the wrapper and checks the hashes of the two source files.
 
