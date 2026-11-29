@@ -27,7 +27,7 @@ Embedding-style parameters (`wte`, `wpe`, `embed_tokens`, `lm_head`, ...) are sk
 
 ## Experiments
 
-Each subfolder is self-contained (its own entry-point script, plus configs and sweep or tuning files where the experiment needs them). Folders with their own README describe the full protocol and the expected outputs there.
+Each subfolder is self-contained (its own entry-point script, plus configs and sweep or tuning files where the experiment needs them). Folders with their own README describe the full protocol and the expected outputs there. [`experiments/third_party/`](experiments/third_party/) holds the unmodified SPECTRA implementation of its authors, used by the comparisons in `mlp` and `cifar10n_airbench`.
 
 - [`experiments/trace_regression`](experiments/trace_regression/) — synthetic trace regression. Reproduces the gradient-bias plot.
 - [`experiments/quadratic_separation`](experiments/quadratic_separation/) — numerical check of the separation theorem between spectral and norm clipping: clipped SGD on a $3\times3$ matrix quadratic with heavy-tailed (Pareto) rank-one noise, compared against the predicted limits of $k(\mathbb{E}f(X_k)-f_*)$. Needs only numpy and matplotlib, no GPU.

@@ -1,4 +1,4 @@
-"""Construction of the unmodified SPECTRA wrapper from spectra_vendor/.
+"""Construction of the unmodified SPECTRA wrapper from experiments/third_party/spectra_vendor/.
 
 The vendored files are the SPECTRA authors' implementation (see spectra_vendor/PROVENANCE.json).
 The wrapper is built with two explicit arguments only, clip_c and apply_to="all". Every other
@@ -8,9 +8,10 @@ clipping operator, 10 Newton-Schulz iterations, no threshold warmup or decay.
 
 import hashlib
 import math
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+VENDOR = Path(__file__).resolve().parents[2] / "third_party" / "spectra_vendor"
 SOURCE_HASHES = {
     "spectra.py": "eedd4d8ec8a0aae992579c3cf8d42cd5dfb4d83522bbea86e136f37d420de7c9",
     "post_process.py": "e3f0ffea117f7c0b635b65d9426f718595c8831a1888e147b2913f8873b43cce",
@@ -27,13 +28,15 @@ def require(condition, message):
 
 def verify_upstream_bytes():
     for name, expected in SOURCE_HASHES.items():
-        require(hashlib.sha256((ROOT/"spectra_vendor"/name).read_bytes()).hexdigest()==expected,
+        require(hashlib.sha256((VENDOR/name).read_bytes()).hexdigest()==expected,
                 "Pinned official SPECTRA source changed: "+name)
     return dict(SOURCE_HASHES)
 
 
 def wrap_official_spectra(base_optimizer, threshold):
     import torch
+    if str(VENDOR.parent) not in sys.path:
+        sys.path.insert(0, str(VENDOR.parent))
     from spectra_vendor.spectra import SPECTRA
     require(type(base_optimizer) is torch.optim.SGD, "Existing native filter SGD required")
     require(math.isfinite(float(threshold)) and threshold>0, "Positive finite direct clip_c required")

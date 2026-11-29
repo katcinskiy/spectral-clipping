@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Runs the unchanged experiments/mlp/train.py with the optimizer wrapped in the SPECTRA class of its authors
-(spectra_vendor/). This is their default mode: post-spectral clipping of the optimizer update. Raw gradients are
-not touched.
+(experiments/third_party/spectra_vendor/). This is their default mode: post-spectral clipping of the optimizer update.
+Raw gradients are not touched.
 
 Settings arrive as hydra "append" overrides, so they are stored in the config of the run:
     +spectra.clip_c=FLOAT     level c of the post-operator
@@ -22,7 +22,7 @@ import torch
 
 HERE = Path(__file__).resolve().parent
 TRAIN = HERE.parent / "train.py"
-sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[1] / "third_party"))
 from spectra_vendor.spectra import SPECTRA  # noqa: E402
 
 
