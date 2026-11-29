@@ -1,0 +1,16 @@
+# SPECTRA: the authors' wrapper around the SGDM optimizer of the six convolution filters,
+# with apply_to="all" and clip_c = threshold. All other options are the authors' defaults.
+# Configuration 156 of the random search, selected on the Aggregate validation set
+# (validation accuracy with TTA, mean over the three tuning seeds: 90.55%).
+candidate_id: 156
+
+optimizer:
+  filter_lr: 0.03000976161274811
+  filter_momentum: 0.8992622086784343
+  head_lr: 0.1442879926962609
+  sgd_head_momentum: 0.7069972596957083
+  bias_lr: 0.16316235627405115
+
+clipping:
+  type: "spectra"
+  threshold: 0.1622119689229339

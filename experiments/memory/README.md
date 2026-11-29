@@ -1,6 +1,6 @@
 # Memory overhead
 
-Reproduces **Table 5** in **Appendix H ("Memory Overhead")**: the peak GPU memory of one AdamW training step of GPT-2 at four model sizes, with spectral clipping and with standard norm clipping.
+Reproduces **Table 6** in **Appendix H ("Memory Overhead")**: the peak GPU memory of one AdamW training step of GPT-2 at four model sizes, with spectral clipping and with standard norm clipping.
 
 ## Protocol
 
@@ -55,7 +55,7 @@ RESULT model=gpt2-xl mode=spectral rank=64 microbatch=4 accumulation=32 paramete
 | `optimizer_peak_MiB` | peak during `optimizer.step()` |
 | `training_peak_MiB` | peak of the whole step, i.e. the maximum of the three phase peaks |
 
-For each model, Table 5 reports the peak memory of the whole step (`training_peak_MiB`) and the clip workspace (`clip_workspace_MiB`) under both clipping modes. The overhead of spectral clipping is the difference between its `training_peak_MiB` and the value for norm clipping. For spectral clipping, most of the workspace comes from the dense correction `(U * delta) @ V.T` and the new gradient it produces. That is about two fp32 copies of the largest weight matrix. The truncated-SVD factors themselves take only `O((m + n)(r + p))`. Absolute numbers depend on the GPU and on the CUDA, PyTorch and `transformers` versions. Table 5 was measured on one NVIDIA RTX PRO 6000 Blackwell Server Edition GPU. A rerun of all eight configurations on the same machine, which logged torch 2.11.0+cu130 (CUDA 13.0) and transformers 5.7.0, gave the same peak memory for every configuration.
+For each model, Table 6 reports the peak memory of the whole step (`training_peak_MiB`) and the clip workspace (`clip_workspace_MiB`) under both clipping modes. The overhead of spectral clipping is the difference between its `training_peak_MiB` and the value for norm clipping. For spectral clipping, most of the workspace comes from the dense correction `(U * delta) @ V.T` and the new gradient it produces. That is about two fp32 copies of the largest weight matrix. The truncated-SVD factors themselves take only `O((m + n)(r + p))`. Absolute numbers depend on the GPU and on the CUDA, PyTorch and `transformers` versions. Table 6 was measured on one NVIDIA RTX PRO 6000 Blackwell Server Edition GPU. A rerun of all eight configurations on the same machine, which logged torch 2.11.0+cu130 (CUDA 13.0) and transformers 5.7.0, gave the same peak memory for every configuration.
 
 ## Files
 

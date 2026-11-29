@@ -1,0 +1,18 @@
+# Spectral clipping with a constant threshold (randomized truncated SVD, rank 10).
+# Configuration 149 of the random search, selected on the Aggregate validation set
+# (validation accuracy with TTA, mean over the three tuning seeds: 90.62%).
+candidate_id: 149
+
+optimizer:
+  filter_lr: 0.05920699873209254
+  filter_momentum: 0.5337565703251077
+  head_lr: 0.0887253203256315
+  sgd_head_momentum: 0.6210928981771844
+  bias_lr: 0.07013038050135277
+
+clipping:
+  type: "spectral"
+  threshold: 0.8364107528872129
+  r_max: 10
+  randomized_p: 5
+  randomized_n_iter: 1

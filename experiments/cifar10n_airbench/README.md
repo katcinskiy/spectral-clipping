@@ -98,3 +98,5 @@ sbatch tuning/slurm_array.sh --plan plans/main.json
 cuDNN autotuning is enabled, so results are not bitwise reproducible across GPUs and library versions. The paper's runs used PyTorch 2.11.
 
 The `svd_ablation/` subfolder has the full vs. truncated SVD comparison and its own README.
+
+The [`matched_comparison/`](matched_comparison/) subfolder has the matched comparison with layer-wise norm clipping (Table 3 and the layer-wise curve of Figure 2(a)) and the comparison with SPECTRA (Figure 6(a-c) and Table 2). It has its own training code and README.

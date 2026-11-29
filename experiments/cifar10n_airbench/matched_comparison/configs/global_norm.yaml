@@ -1,0 +1,15 @@
+# Global norm clipping of the six convolution filters.
+# Configuration 120 of the random search, selected on the Aggregate validation set
+# (validation accuracy with TTA, mean over the three tuning seeds: 90.06%).
+candidate_id: 120
+
+optimizer:
+  filter_lr: 0.04993306547537449
+  filter_momentum: 0.8666528057577629
+  head_lr: 0.23873216965530425
+  sgd_head_momentum: 0.9384537367688106
+  bias_lr: 0.009369413548702528
+
+clipping:
+  type: "global_norm"
+  threshold: 14.039591165632268

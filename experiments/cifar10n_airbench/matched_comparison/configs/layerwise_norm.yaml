@@ -1,0 +1,15 @@
+# Layer-wise norm clipping: each of the six convolution filters is clipped by its own L2 norm.
+# Configuration 25 of the random search, selected on the Aggregate validation set
+# (validation accuracy with TTA, mean over the three tuning seeds: 89.93%).
+candidate_id: 25
+
+optimizer:
+  filter_lr: 0.06499245957880669
+  filter_momentum: 0.9081620599899474
+  head_lr: 0.1763609286300316
+  sgd_head_momentum: 0.8564864810781561
+  bias_lr: 0.07457605535602506
+
+clipping:
+  type: "layerwise_norm"
+  threshold: 4.617226841654668

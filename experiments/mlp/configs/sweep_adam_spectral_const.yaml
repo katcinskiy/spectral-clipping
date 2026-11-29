@@ -1,0 +1,42 @@
+# wandb sweep: Adam + spectral clipping (constant threshold).
+# Bayesian search over (lr, threshold). The threshold range of this sweep is [0.01, 1].
+# The seed is fixed to 42, as in the sweep behind the Adam + spectral clipping curve of Figure 2b.
+
+project: spectral-clipping
+method: bayes
+name: "Adam spectral const (search)"
+metric:
+  name: train/loss
+  goal: minimize
+
+parameters:
+  training.lr:
+    distribution: log_uniform_values
+    min: 0.0001
+    max: 0.1
+
+  clipping.threshold:
+    distribution: uniform
+    min: 0.01
+    max: 1.0
+
+  seed:
+    value: 42
+
+  optimizer.type:
+    value: adam
+
+  clipping.enabled:
+    value: true
+  clipping.type:
+    value: spectral_clip
+  clipping.spectral_clip_mode:
+    value: const
+
+run_cap: 300
+
+command:
+  - ${env}
+  - python
+  - experiments/mlp/train.py
+  - ${args_no_hyphens}

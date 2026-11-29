@@ -28,6 +28,7 @@ training:
   gradient_accumulation_steps: null
 
   max_train_tokens: 2000000000
+  max_steps: null
   warmup_steps: 200
   lr_scheduler_type: cosine
 
@@ -74,6 +75,7 @@ spectral:
   rank: 8
   randomized_p: 5
   randomized_n_iter: 1
+  vector_norm: false
 
 wandb:
   enabled: true

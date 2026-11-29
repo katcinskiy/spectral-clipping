@@ -20,13 +20,13 @@ from transformers import (
 )
 
 _HERE = Path(__file__).resolve().parent
-_REPO_ROOT = _HERE.parents[1]
-for path in (_REPO_ROOT, _HERE):
-    p = str(path)
-    if p not in sys.path:
-        sys.path.insert(0, p)
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
 
-from clipping import SpectralClipperConst  # noqa: E402
+from clipping_fast import (  # noqa: E402
+    FastSpectralClipperConst,
+    FastSpectralClipperConstVectorNorm,
+)
 from utils import (  # noqa: E402
     build_optimizer,
     build_training_arguments,
@@ -40,27 +40,34 @@ class ClippingTrainer(Trainer):
     """Hooks into accelerator.clip_grad_norm_ to switch between norm and spectral clipping."""
 
     def __init__(self, *, clipping_mode, spectral_tau, spectral_rank,
-                 spectral_randomized_p, spectral_randomized_n_iter, **kwargs):
+                 spectral_randomized_p, spectral_randomized_n_iter,
+                 spectral_vector_norm=False, **kwargs):
         super().__init__(**kwargs)
         self.clipping_mode = clipping_mode
         self.spectral_tau = float(spectral_tau)
         self.spectral_rank = int(spectral_rank)
         self.spectral_randomized_p = int(spectral_randomized_p)
         self.spectral_randomized_n_iter = int(spectral_randomized_n_iter)
+        self.spectral_vector_norm = bool(spectral_vector_norm)
         self._original_clip = self.accelerator.clip_grad_norm_
         self.accelerator.clip_grad_norm_ = self._clip_hook
-        self._spectral_clipper: SpectralClipperConst | None = None
+        self._spectral_clipper: FastSpectralClipperConst | None = None
 
     def _model_for_clipper(self):
         return self.model_wrapped if self.model_wrapped is not None else self.model
 
     def _ensure_spectral_clipper(self):
         if self._spectral_clipper is None:
-            self._spectral_clipper = SpectralClipperConst(
+            # spectral.vector_norm=false: every clipped tensor goes through the randomized SVD.
+            # spectral.vector_norm=true: biases and LayerNorm weights are clipped by their norm.
+            clipper_cls = (
+                FastSpectralClipperConstVectorNorm if self.spectral_vector_norm
+                else FastSpectralClipperConst
+            )
+            self._spectral_clipper = clipper_cls(
                 self._model_for_clipper(),
                 threshold=self.spectral_tau,
-                method="randomized_svd",
-                rank=self.spectral_rank,
+                r_max=self.spectral_rank,
                 randomized_p=self.spectral_randomized_p,
                 randomized_n_iter=self.spectral_randomized_n_iter,
             )
@@ -73,6 +80,7 @@ class ClippingTrainer(Trainer):
         if self.clipping_mode == "norm":
             self._original_clip(params, max_norm, *args, **kwargs)
         elif self.clipping_mode == "spectral":
+            self.accelerator.unscale_gradients()
             self._ensure_spectral_clipper()
             self._spectral_clipper.clip(self._model_for_clipper())
         else:
@@ -110,7 +118,11 @@ def main(cfg: DictConfig):
 
     effective_global = global_micro * grad_accum
     tokens_per_step = effective_global * int(cfg.data.sequence_length)
-    max_steps = math.ceil(int(cfg.training.max_train_tokens) / tokens_per_step)
+    token_budget_steps = math.ceil(int(cfg.training.max_train_tokens) / tokens_per_step)
+    if cfg.training.max_steps is None:
+        max_steps = token_budget_steps
+    else:
+        max_steps = int(cfg.training.max_steps)
 
     if is_main_process():
         print(f"[batching] world_size={world_size} grad_accum={grad_accum} "
@@ -189,6 +201,7 @@ def main(cfg: DictConfig):
         spectral_rank=int(cfg.spectral.rank),
         spectral_randomized_p=int(cfg.spectral.randomized_p),
         spectral_randomized_n_iter=int(cfg.spectral.randomized_n_iter),
+        spectral_vector_norm=bool(cfg.spectral.vector_norm),
     )
     trainer.train()
 
